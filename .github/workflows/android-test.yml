@@ -18,7 +18,7 @@ jobs:
       - name: Projeyi ZIP'ten cikar
         run: |
           unzip -q Heroes-Arena-gelistirme-01.zip -d project
-          find project -name settings.gradle -o -name settings.gradle.kts
+          find project -name gradle-wrapper.jar -type f -delete
 
       - uses: actions/setup-java@v4
         with:
