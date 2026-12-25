@@ -1,0 +1,42 @@
+name: Android test APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Projeyi ZIP'ten cikar
+        run: |
+          unzip -q Heroes-Arena-gelistirme-01.zip -d project
+          find project -name settings.gradle -o -name settings.gradle.kts
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.5'
+
+      - name: Debug APK derle
+        run: |
+          DIR=$(find project -name settings.gradle -o -name settings.gradle.kts | head -n 1 | xargs dirname)
+          gradle -p "$DIR" --no-daemon assembleDebug
+
+      - name: APK yukle
+        uses: actions/upload-artifact@v4
+        with:
+          name: Heroes-Arena-test
+          path: project/**/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
